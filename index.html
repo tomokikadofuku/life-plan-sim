@@ -1,32 +1,51 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ライフプラン試算</title>
-<meta name="claude:search" content="支出の部品を足し引きして、必要な月の手取りと貯金の推移を出す試算表。">
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ライフプラン試算</title>
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ライフプラン">
 <style>
-body{font-family:Meiryo,sans-serif;margin:0;padding:16px;color:#222;background:#fff;max-width:960px;margin:auto;font-size:14px}
-h1{font-size:20px}h2{font-size:15px;border-left:4px solid #222;padding-left:8px;margin:24px 0 8px}
-#res{position:sticky;top:0;background:#fff;border-bottom:2px solid #222;padding:8px 0;z-index:1}
-#res b{font-size:28px}
-table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;padding:3px;text-align:left}
-input,select,button{font:inherit;padding:3px}input[type=number]{width:70px}input.n{width:100%;min-width:110px}
-.w{overflow-x:auto}label{margin-right:16px;display:inline-block;margin-bottom:6px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f2f3f7;color:#1c1f26;font:15px/1.5 -apple-system,"Hiragino Sans",Meiryo,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main,header>div,nav>div{max-width:560px;margin:auto}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#1f3a5f,#2f6690);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-radius:0 0 20px 20px;box-shadow:0 4px 14px #0002}
+header small{opacity:.8}#need{font-size:44px;font-weight:700;line-height:1.15}#need span{font-size:17px;margin-left:4px}
+#warn{font-size:12px;opacity:.9}
+main{padding:12px}
+section{display:none}section.on{display:block}
+h2{font-size:13px;color:#6b7280;margin:14px 4px 6px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px #0000000f;margin-bottom:8px;overflow:hidden}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary b{display:block}summary small{color:#6b7280;font-size:12px}summary .t{font-weight:700;white-space:nowrap}summary .t:after{content:"›";color:#9ca3af;margin-left:8px}
+details[open] summary .t:after{content:"⌄"}
+.body{padding:2px 14px 12px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #eef0f4}
+.f>span:first-child{flex:none}
+input,select{font-size:16px;border:1px solid #d6d9e0;border-radius:10px;padding:8px 10px;background:#fafbfc;color:inherit;width:140px;text-align:right}
+input[type=text]{width:100%;text-align:left}select{text-align:left}
+button{font:inherit;border:0;border-radius:12px;padding:12px;width:100%;cursor:pointer}
+.add{background:#1f3a5f;color:#fff;font-weight:700;margin:4px 0}
+.sub{background:none;color:#b42318;font-size:13px}
+dl{margin:0;padding:6px 14px}dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef0f4}dd{margin:0;font-weight:700}dl div:last-child{border:0}
+#chart{padding:10px}#picked{text-align:center;font-weight:700;padding-bottom:10px}
+.note{font-size:12px;color:#6b7280;margin:12px 4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;border-top:1px solid #e5e7eb;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav>div{display:flex}nav button{background:none;color:#9ca3af;font-size:11px;padding:8px 0;border-radius:0}
+nav button i{display:block;font-style:normal;font-size:21px;line-height:1.3}
+nav button.on{color:#1f3a5f;font-weight:700}
 </style></head><body>
-<h1>ライフプラン試算</h1>
-<div id="res"></div>
-
-<p>最初の数字は例です。自分の数字に書き換えてください。入力内容はこのブラウザにだけ保存され、送信されません。</p>
-<h2>基本</h2>
-<div id="base"></div>
-
-<h2>子供</h2>
-<div id="kids"></div>
-
-<h2>お金の部品（金額は万円、年齢は自分の年齢）</h2>
-<div class="w"><table><thead><tr><th>項目</th><th>1回の金額</th><th>回数</th><th>単位</th><th>何歳から</th><th>何歳まで</th><th>合計</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<p><button id="add">部品を足す</button> <button id="reset">最初の状態に戻す</button></p>
-
-<h2>貯金の推移（必要な月額を稼いだ場合）</h2>
-<div id="chart"></div>
-
+<header><div><small>必要な手取り（夫婦合計）</small><div id="need"></div><div id="warn"></div></div></header>
+<main>
+<section id="home"><h2>内訳</h2><div class="card"><dl id="sum"></dl></div>
+<h2>貯金の推移（棒を押すと金額が出る）</h2><div class="card"><div id="chart"></div><div id="picked"></div></div></section>
+<section id="cost"><h2>押すと直せる（金額は万円、年齢は自分の年齢）</h2><div id="rows"></div>
+<button class="add" id="add">＋ 部品を足す</button></section>
+<section id="fam"><h2>基本（金額は万円）</h2><div class="card body" id="base"></div>
+<h2>子供</h2><div id="kids"></div><button class="sub" id="reset">最初の状態に戻す</button><p class="note">最初の数字は例です。自分の数字に書き換えてください。入力内容はこの端末にだけ保存され、送信されません。</p></section>
+</main>
+<nav><div><button data-t="home"><i>📊</i>ホーム</button><button data-t="cost"><i>💰</i>支出</button><button data-t="fam"><i>👨‍👩‍👧</i>家族・貯金</button></div></nav>
 <script>
 const R=(n,a,c,u,f,t)=>({n,a,c,u,f,t});
 const DEF={base:{me:1995,saveH:0,saveW:0,retire:65,end:84,pen:20,pen2:13},
@@ -39,51 +58,64 @@ R('子供の成長で増える分（小学生）',3,1,'m',36,41),R('子供の成
 R('車の維持（保険・車検・ガソリン等）',35,1,'y',31,75),R('車の買い替え',400,1,'n10',39,69),
 R('旅行',30,2,'y',31,75),R('服',20,1,'y',31,75),R('時計',50,0,'y',31,65),
 R('老後の生活費',25,1,'m',66,82),R('ひとりになった後の生活費',17,1,'m',83,84)]};
-let S;try{S=JSON.parse(localStorage.getItem('lifeplan-web'))}catch(e){}
+const KEY='lifeplan-web',$=id=>document.getElementById(id);
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||structuredClone(DEF);
-S.base.me=S.base.me||DEF.base.me;
 if(S.base.saveH===undefined){S.base.saveH=S.base.saveW=(S.base.save??3000)/2;delete S.base.save}
+const me=()=>S.base.me||DEF.base.me||1995;
 const EL={pub:[54,54,54,60,60,110],pri:[181,181,181,121,121,171]};
 const UNI={none:[],kou:[82,54,54,54],bun:[120,105,105,105],ri:[160,135,135,135],med:[700,460,460,460,460,460]};
-function edu(k,y){const g=y-(k.born+7)+1;   // 小学1年の年度を1とする
+function edu(k,y){const g=y-(k.born+7)+1;
  if(y<k.born)return 0; if(g<=0)return 30; if(g<=3)return 40;
  if(g<=6)return 40+(k.mid==='pri'?[20,50,90][g-4]:10);
  if(g<=12)return EL[k.mid][g-7]; return UNI[k.uni][g-13]||0}
 function rowCost(r,age){if(age<r.f||age>r.t)return 0;const v=r.a*r.c;
  if(r.u==='m')return v*12; if(r.u==='y')return v; const n=+r.u.slice(1);return (age-r.f)%n===0?v:0}
 function calc(){const b=S.base,save=b.saveH+b.saveW,L=[];let spend=0,jido=0,pen=0,months=0;
- for(let y=2027;y<=b.me+b.end;y++){const age=y-b.me;
+ for(let y=2027;y<=me()+b.end;y++){const age=y-me();
   const e=S.kids.reduce((s,k)=>s+edu(k,y),0);
   const o=S.rows.reduce((s,r)=>s+rowCost(r,age),0);
   const j=S.kids.reduce((s,k)=>{const a=y-k.born;return s+(a>=0&&a<=18?(a<3?18:12):0)},0);
   const p=age>b.retire?(age<=82?b.pen:b.pen2)*12:0;
   if(age<=b.retire)months+=12;
   spend+=e+o;jido+=j;pen+=p;L.push({y,age,out:e+o,in:j+p,e})}
- const need=Math.max(0,(spend-save-jido-pen)/months);
+ const need=months?Math.max(0,(spend-save-jido-pen)/months):0;
  let bal=save;for(const l of L){bal+=l.in-l.out+(l.age<=b.retire?need*12:0);l.bal=bal}
- return {L,spend,jido,pen,months,need,edu:L.reduce((s,l)=>s+l.e,0)}}
+ return {L,spend,save,jido,pen,months,need,edu:L.reduce((s,l)=>s+l.e,0)}}
 const oku=v=>{v=Math.round(v);const s=v<0?'−':'';v=Math.abs(v);const o=Math.floor(v/10000),m=v%10000;return s+(o?o+'億':'')+(m||!o?m.toLocaleString()+'万':'')+'円'};
-function out(){const c=calc(),low=c.L.reduce((a,l)=>l.bal<a.bal?l:a);
- res.innerHTML=`必要な手取り（夫婦合計） 月 <b>${c.need.toFixed(1)}万円</b><br>かかる総額 ${oku(c.spend)}（うち教育費 ${oku(c.edu)}） − 貯金 ${oku(S.base.saveH+S.base.saveW)}（夫 ${oku(S.base.saveH)}・妻 ${oku(S.base.saveW)}） − 児童手当 ${oku(c.jido)} − 年金 ${oku(c.pen)} ÷ ${c.months}ヶ月<br>`+
- (low.bal<-1?`<span style="color:#b00">${low.y}年（${low.age}歳）に貯金が${oku(low.bal)}まで足りなくなる</span>`:`貯金が一番減るのは${low.y}年（${low.age}歳）の${oku(low.bal)}`);
- S.rows.forEach((r,i)=>{let t=0;for(let a=2027-S.base.me;a<=S.base.end;a++)t+=rowCost(r,a);const x=document.getElementById('t'+i);if(x)x.textContent=oku(t)});
- const max=Math.max(...c.L.map(l=>Math.abs(l.bal)),1),w=900,n=c.L.length,bw=w/n,neg=c.L.some(l=>l.bal<0),H=neg?320:180,z=160;
- chart.innerHTML=`<svg viewBox="0 0 ${w} ${H}" width="100%">`+c.L.map((l,i)=>{const h=Math.abs(l.bal)/max*140;
-  return `<rect x="${i*bw}" y="${l.bal<0?z:z-h}" width="${bw-2}" height="${h}" fill="${l.bal<0?'#b00':'#456'}"><title>${l.y}年 ${l.age}歳 ${oku(l.bal)}</title></rect>`+(l.age%5===0?`<text x="${i*bw}" y="${z+14}" font-size="11">${l.age}歳</text>`:'')}).join('')+'</svg>';
- try{localStorage.setItem('lifeplan-web',JSON.stringify(S))}catch(e){}}
-const num=(v,set,label)=>{const l=document.createElement('label');l.append(label+' ');const i=document.createElement('input');i.type='number';i.step='any';i.value=v;i.oninput=()=>{set(+i.value);out()};l.append(i);return l};
-const sel=(v,opts,set)=>{const s=document.createElement('select');for(const[k,t]of opts)s.add(new Option(t,k));s.value=v;s.onchange=()=>{set(s.value);out()};return s};
-function draw(){const b=S.base;
- base.replaceChildren(...[['me','自分の生まれ年'],['saveH','夫の貯金'],['saveW','妻の貯金'],['retire','働くのは何歳まで'],['end','何歳の年まで計算'],['pen','年金（夫婦・月）'],['pen2','ひとりの年金（月）']].map(([k,t])=>num(b[k],v=>b[k]=v,t)));
- kids.replaceChildren(...S.kids.map((k,i)=>{const d=document.createElement('p');d.append(`${i+1}人目 `,num(k.born,v=>k.born=v,'生まれ年'),'中高 ',sel(k.mid,[['pub','公立'],['pri','私立']],v=>k.mid=v),' 大学 ',sel(k.uni,[['none','行かない'],['kou','国公立'],['bun','私立文系'],['ri','私立理系'],['med','私立医学部']],v=>k.uni=v));return d}));
- rows.replaceChildren(...S.rows.map((r,i)=>{const tr=document.createElement('tr');
-  const inp=(k,type)=>{const x=document.createElement('input');x.type=type;x.step='any';x.value=r[k];if(type==='text')x.className='n';x.oninput=()=>{r[k]=type==='number'?+x.value:x.value;out()};return x};
-  const del=document.createElement('button');del.textContent='削除';del.onclick=()=>{S.rows.splice(i,1);draw()};
-  const tot=document.createElement('span');tot.id='t'+i;
-  for(const e of [inp('n','text'),inp('a','number'),inp('c','number'),sel(r.u,[['m','毎月'],['y','毎年'],['n5','5年ごと'],['n7','7年ごと'],['n10','10年ごと']],v=>r.u=v),inp('f','number'),inp('t','number'),tot,del]){const td=document.createElement('td');td.append(e);tr.append(td)}
-  return tr}));
+const UNIT={m:'毎月',y:'毎年',n5:'5年ごと',n7:'7年ごと',n10:'10年ごと'};
+function out(){const c=calc();
+ $('need').innerHTML=`${c.need.toFixed(1)}<span>万円 / 月</span>`;
+ const low=c.L.length?c.L.reduce((a,l)=>l.bal<a.bal?l:a):null;
+ $('warn').textContent=!low?'':low.bal<-1?`⚠ ${low.age}歳で貯金が${oku(low.bal)}まで足りなくなる`:`貯金が一番減るのは${low.age}歳の${oku(low.bal)}`;
+ $('sum').innerHTML=[['かかる総額',oku(c.spend)],['うち教育費',oku(c.edu)],['夫の貯金',oku(S.base.saveH)],['妻の貯金',oku(S.base.saveW)],['児童手当',oku(c.jido)],['年金',oku(c.pen)],['稼ぐ期間',c.months+'ヶ月']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+ S.rows.forEach((r,i)=>{if(!$('t'+i))return;let t=0;for(let a=2027-me();a<=S.base.end;a++)t+=rowCost(r,a);
+  $('t'+i).textContent=oku(t);$('n'+i).textContent=r.n;$('s'+i).textContent=`${UNIT[r.u]} ${r.a}万×${r.c}・${r.f}〜${r.t}歳`});
+ const max=Math.max(...c.L.map(l=>Math.abs(l.bal)),1),bw=360/(c.L.length||1),neg=c.L.some(l=>l.bal<-1),H=neg?340:190,z=165;
+ $('chart').innerHTML=`<svg viewBox="0 0 360 ${H}" width="100%">`+c.L.map((l,i)=>{const h=Math.abs(l.bal)/max*155;
+  return `<rect data-i="${i}" x="${i*bw}" y="0" width="${bw}" height="${H-20}" fill="transparent"/><rect x="${i*bw+.5}" y="${l.bal<0?z:z-h}" width="${Math.max(bw-1.5,1)}" height="${h}" rx="1.5" fill="${l.bal<0?'#d92d20':'#2f6690'}" pointer-events="none"/>`+(l.age%10===0?`<text x="${i*bw}" y="${H-4}" font-size="12" fill="#6b7280">${l.age}歳</text>`:'')}).join('')+'</svg>';
+ $('chart').onclick=e=>{const l=c.L[e.target.dataset.i];if(l)$('picked').textContent=`${l.y}年（${l.age}歳） ${oku(l.bal)}`};
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function field(label,obj,k,opts){const d=document.createElement('label');d.className='f';const s=document.createElement('span');s.textContent=label;
+ let x;if(opts){x=document.createElement('select');for(const[v,t]of Object.entries(opts))x.add(new Option(t,v));x.value=obj[k];x.onchange=()=>{obj[k]=x.value;out()}}
+ else{x=document.createElement('input');const txt=typeof obj[k]==='string';x.type=txt?'text':'number';if(!txt){x.inputMode='decimal';x.step='any'}x.value=obj[k];x.oninput=()=>{obj[k]=txt?x.value:+x.value;out()}}
+ d.append(s,x);return d}
+function card(head,fields){const d=document.createElement('details');d.className='card';d.innerHTML=`<summary>${head}</summary>`;const b=document.createElement('div');b.className='body';b.append(...fields);d.append(b);return d}
+const UNIN={none:'行かない',kou:'国公立',bun:'私立文系',ri:'私立理系',med:'私立医学部'},MID={pub:'公立',pri:'私立'};
+function draw(open){const b=S.base;
+ const names={saveH:'夫の貯金',saveW:'妻の貯金',...(b.me!==undefined?{me:'自分の生まれ年'}:{}),retire:'働くのは何歳まで',end:'何歳の年まで計算',pen:'年金（夫婦・月）',pen2:'ひとりの年金（月）'};
+ $('base').replaceChildren(...Object.entries(names).map(([k,t])=>field(t,b,k)));
+ $('kids').replaceChildren(...S.kids.map((k,i)=>{const fs=[field('生まれ年',k,'born'),field('中学・高校',k,'mid',MID),field('大学',k,'uni',UNIN)];
+  const c=card(`<div><b>${i+1}人目</b></div><span class="t"></span>`,fs);c.open=true;return c}));
+ $('rows').replaceChildren(...S.rows.map((r,i)=>{const del=document.createElement('button');del.className='sub';del.textContent='この部品を削除';
+  del.onclick=()=>{if(confirm(`「${r.n}」を削除しますか？`)){S.rows.splice(i,1);draw()}};
+  const c=card(`<div><b id="n${i}"></b><small id="s${i}"></small></div><span class="t" id="t${i}"></span>`,[field('項目',r,'n'),field('1回の金額',r,'a'),field('回数',r,'c'),field('単位',r,'u',UNIT),field('何歳から',r,'f'),field('何歳まで',r,'t'),del]);
+  c.open=i===open;return c}));
  out()}
-add.onclick=()=>{S.rows.push(R('新しい項目',10,1,'y',31,65));draw()};
-reset.onclick=()=>{S=structuredClone(DEF);draw()};
-draw();
+function tab(t){if(!['home','cost','fam'].includes(t))t='home';document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===t));
+ document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('on',e.dataset.t===t))}
+document.querySelectorAll('nav button').forEach(e=>e.onclick=()=>{history.replaceState(null,'','#'+e.dataset.t);tab(e.dataset.t);scrollTo(0,0)});
+$('add').onclick=()=>{S.rows.push(R('新しい項目',10,1,'y',2027-me(),S.base.retire));draw(S.rows.length-1);$('rows').lastChild.scrollIntoView({block:'center'})};
+$('reset').onclick=()=>{if(confirm('入力した数字を消して、最初の状態に戻しますか？')){S=structuredClone(DEF);draw()}};
+draw();tab(location.hash.slice(1));
 </script></body></html>
